@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+  # Allow a main run when a GitHub Actions merge doesn't trigger push workflows.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { check: lint, command: npm run lint }
+          - { check: test, command: npm test }
+          - { check: build, command: npm run build }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: ${{ matrix.command }}
+
+  actionlint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+
+  pr-checks:
+    if: always() && github.event_name == 'pull_request'
+    needs: [app, actionlint]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Require every matrix entry and workflow lint to succeed
+        env:
+          PASSED: ${{ needs.app.result == 'success' && needs.actionlint.result == 'success' }}
+        run: test "$PASSED" = true
