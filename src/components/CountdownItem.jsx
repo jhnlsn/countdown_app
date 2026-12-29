@@ -3,7 +3,7 @@ import { calculateTimeRemaining } from '../utils/dateUtils'
 
 function CountdownItem({ event, onDelete, onClick, openCardId, setOpenCardId }) {
   const [timeRemaining, setTimeRemaining] = useState(null)
-  const [offset, setOffset] = useState(0)
+  const [dragOffset, setDragOffset] = useState(null)
   const startX = useRef(0)
   const currentX = useRef(0)
   const isDragging = useRef(false)
@@ -26,17 +26,11 @@ function CountdownItem({ event, onDelete, onClick, openCardId, setOpenCardId }) 
     return () => clearInterval(interval)
   }, [event.date, event.time])
 
-  // Close card if another card opens
-  useEffect(() => {
-    if (openCardId !== event.id) {
-      setOffset(0)
-    }
-  }, [openCardId, event.id])
-
   if (!timeRemaining) return null
 
   const isPast = timeRemaining.total <= 0
   const isOpen = openCardId === event.id
+  const offset = dragOffset ?? (isOpen ? DELETE_BUTTON_WIDTH : 0)
 
   const handleClick = (e) => {
     // Don't open overlay if clicking delete button or if user just dragged
@@ -46,7 +40,6 @@ function CountdownItem({ event, onDelete, onClick, openCardId, setOpenCardId }) 
     }
     // Close if clicking on an open card
     if (isOpen) {
-      setOffset(0)
       setOpenCardId?.(null)
       return
     }
@@ -78,10 +71,10 @@ function CountdownItem({ event, onDelete, onClick, openCardId, setOpenCardId }) 
 
     // Only allow dragging left (diff > 0)
     if (diff > 0) {
-      setOffset(Math.min(diff, DELETE_BUTTON_WIDTH))
+      setDragOffset(Math.min(diff, DELETE_BUTTON_WIDTH))
     } else if (isOpen) {
       // Allow dragging right to close when open
-      setOffset(Math.max(0, DELETE_BUTTON_WIDTH + diff))
+      setDragOffset(Math.max(0, DELETE_BUTTON_WIDTH + diff))
     }
   }
 
@@ -91,20 +84,11 @@ function CountdownItem({ event, onDelete, onClick, openCardId, setOpenCardId }) 
 
     const diff = startX.current - currentX.current
 
+    setDragOffset(null)
     if (diff > SWIPE_THRESHOLD) {
-      // Swipe left - open
-      setOffset(DELETE_BUTTON_WIDTH)
       setOpenCardId?.(event.id)
     } else if (isOpen && diff < -50) {
-      // Swipe right while open - close
-      setOffset(0)
       setOpenCardId?.(null)
-    } else if (isOpen) {
-      // Didn't swipe enough, stay open
-      setOffset(DELETE_BUTTON_WIDTH)
-    } else {
-      // Didn't swipe enough, close
-      setOffset(0)
     }
 
     // Reset hasDragged after a short delay to allow click event to fire

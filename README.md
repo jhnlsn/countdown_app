@@ -14,12 +14,18 @@ A Progressive Web App (PWA) for tracking important events with real-time countdo
 
 ## Quick Start
 
+Use Node.js 22.13 or newer on the 22.x line to match Vercel.
+
 ```bash
 # Install dependencies
 npm install
 
 # Start development server
 npm run dev
+
+# Check the code and storage behavior
+npm run lint
+npm test
 
 # Build for production
 npm run build
@@ -46,7 +52,7 @@ The app will show you exactly how many days, hours, minutes, and seconds until y
 
 ## Technology
 
-- React 18.3 + Vite
+- React 19 + Vite 8
 - Progressive Web App (PWA)
 - LocalStorage for persistence
 - Custom CSS styling
