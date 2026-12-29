@@ -8,8 +8,8 @@ A countdown timer application that allows users to track important upcoming even
 
 ## Technology Stack
 
-- **Framework**: React 18.3
-- **Build Tool**: Vite 5.3
+- **Framework**: React 19
+- **Build Tool**: Vite 8
 - **PWA**: vite-plugin-pwa
 - **Storage**: LocalStorage for data persistence
 - **Styling**: CSS (custom styles, no framework)
@@ -40,6 +40,7 @@ git push            # Auto-deploys to Vercel when connected to GitHub
 ### Code Quality
 ```bash
 npm run lint        # Run ESLint to check code quality
+npm test            # Run the Node.js tests
 ```
 
 ## Architecture

@@ -5,23 +5,20 @@ import CountdownList from './components/CountdownList'
 import AddEventForm from './components/AddEventForm'
 import FullScreenCountdown from './components/FullScreenCountdown'
 import { generateRandomColor } from './utils/colorUtils'
+import { loadEvents, saveEvents } from './utils/eventStorage'
 import './styles/App.css'
 
 function App() {
-  // Initialize state from localStorage using lazy initialization
-  const [events, setEvents] = useState(() => {
-    const savedEvents = localStorage.getItem('countdownEvents')
-    return savedEvents ? JSON.parse(savedEvents) : []
-  })
-
+  const [events, setEvents] = useState(loadEvents)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [editingEvent, setEditingEvent] = useState(null)
 
-  // Save events to localStorage whenever they change
-  useEffect(() => {
-    localStorage.setItem('countdownEvents', JSON.stringify(events))
-  }, [events])
+  // Only write after user changes, never on mount after a failed read.
+  const commitEvents = (nextEvents) => {
+    setEvents(nextEvents)
+    saveEvents(nextEvents)
+  }
 
   // Close modal on Escape key
   useEffect(() => {
@@ -41,12 +38,12 @@ function App() {
       color: generateRandomColor(),
       createdAt: new Date().toISOString()
     }
-    setEvents([...events, event])
+    commitEvents([...events, event])
     setIsModalOpen(false) // Close modal after adding event
   }
 
   const updateEvent = (id, updatedData) => {
-    setEvents(events.map(event => {
+    commitEvents(events.map(event => {
       if (event.id === id) {
         return {
           ...event,
@@ -64,7 +61,7 @@ function App() {
   }
 
   const deleteEvent = (id) => {
-    setEvents(events.filter(event => event.id !== id))
+    commitEvents(events.filter(event => event.id !== id))
   }
 
   const handleEventClick = (event) => {
