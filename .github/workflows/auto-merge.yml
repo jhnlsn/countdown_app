@@ -9,10 +9,16 @@ permissions: {}
 
 jobs:
   auto-merge:
-    # Use the PR author, even when a different actor triggered the event.
+    # Match the PR author, not the event actor. Pin both identities as well
+    # as checking membership in the login allowlist.
     if: >-
       github.repository == 'jhnlsn/countdown_app' &&
-      github.event.pull_request.user.id == github.event.repository.owner.id &&
+      contains(fromJSON('["jhnlsn", "Copilot"]'), github.event.pull_request.user.login) &&
+      ((github.event.pull_request.user.login == 'jhnlsn' &&
+        github.event.pull_request.user.id == github.event.repository.owner.id) ||
+       (github.event.pull_request.user.login == 'Copilot' &&
+        github.event.pull_request.user.id == 198982749)) &&
+      github.event.pull_request.head.repo.full_name == github.event.pull_request.base.repo.full_name &&
       github.event.pull_request.head.repo.id == github.event.repository.id &&
       !github.event.pull_request.draft &&
       !github.event.pull_request.auto_merge

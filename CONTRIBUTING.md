@@ -28,6 +28,7 @@ npm ci
 npm run lint
 npm test
 npm run build
+npm audit --audit-level=high --include=dev
 ```
 
 Use `npm run preview` to check the production build locally. When changing
@@ -38,16 +39,33 @@ and the installed app still works offline. For workflow changes, run
 ## Merging and deployment
 
 Every change to `main` requires a PR. No approving review is required.
-Keep a PR in draft if you want someone to review it before it lands.
-GitHub automatically squash-merges ready PRs opened by `jhnlsn` from this
-repository once checks pass. A maintainer merges Dependabot, fork and
-other contributors' PRs after the same checks pass.
+Keep a PR in draft to hold it for review. Once ready, a PR from a branch
+in this repository qualifies for automatic squash merging only if its
+author is on the [allowlist](.github/workflows/auto-merge.yml). The workflow
+checks both login and ID for `jhnlsn` (including T3) and `Copilot` (198982749).
+If GitHub gives Copilot a read-only token, John must merge manually.
+John can also enable auto-merge on his own PRs with `gh pr merge --auto --squash`.
 
-The required checks are `lint`, `test`, `build`, `actionlint`, `pr-checks`,
-`conventional-title` and the `Vercel` preview status. The `pr-checks` job
-requires every app job and actionlint to succeed. Include new CI jobs in
-that check or require them separately in the `main` ruleset. Avoid workflow
-path filters that leave required checks pending.
+Forks, outside contributors, Dependabot and all other bots wait for a
+manual merge by John or another maintainer with write access. Dependabot
+checks npm and GitHub Actions weekly, groups version updates by ecosystem
+and groups security fixes separately. GitHub deletes merged PR branches
+automatically.
+
+All PRs must pass the same checks.
+
+- `lint`, `test` and `build` run on Node 22 after a clean install.
+- `audit` checks the full npm dependency tree, including development packages.
+  `dependency-review` checks dependency changes against GitHub's dependency
+  graph. Both block high and critical vulnerabilities.
+- `codeql` runs the extended JavaScript security queries and fails on any
+  finding or missing results. `secrets` uses Gitleaks to scan the PR commits.
+  CI also scans `main` on pushes and weekly.
+- `actionlint` validates workflows, `conventional-title` checks the PR title,
+  and `Vercel` confirms the preview deployment.
+- `pr-checks` requires all applicable CI jobs to succeed, including every
+  matrix entry. Include new CI jobs in that check or require them separately
+  in the ruleset. Avoid workflow path filters that leave checks pending.
 
 Vercel continuously deploys `main` to [countdown.jhnlsn.com](https://countdown.jhnlsn.com).
 If a merge by GitHub Actions produces no push run, you can run the `ci`
