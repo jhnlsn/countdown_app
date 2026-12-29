@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+See [AGENTS.md](AGENTS.md) for required checks, draft PRs and automatic merging.
+
 ## Project Overview
 
 A countdown timer application that allows users to track important upcoming events and see how much time remains until each event. Built as a Progressive Web App (PWA) that works on both web and mobile platforms.
